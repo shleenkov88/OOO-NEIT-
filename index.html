@@ -1,1 +1,1466 @@
-PLACEHOLDER_AGAIN
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <title>ООО «Нейт»</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: rgba(24, 24, 27, 0.7);
+      --surface-hover: rgba(39, 39, 42, 0.8);
+      --elevated: rgba(39, 39, 42, 0.6);
+      --fg: #f4f4f5;
+      --muted: #a1a1aa;
+      --subtle: #71717a;
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #f4f4f5;
+      --accent-fg: #09090b;
+      --ok: #34c759;
+      --bad: #ff453a;
+      --ink: #e4e4e7;
+      --shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.5);
+      --glass: blur(16px) saturate(180%);
+      --radius: 20px;
+    }
+    html[data-theme="light"] {
+      --bg: #eef0f3;
+      --surface: #ffffff;
+      --surface-hover: #ffffff;
+      --elevated: #f3f4f6;
+      --fg: #111113;
+      --muted: #3f3f46;
+      --subtle: #52525b;
+      --border: rgba(0, 0, 0, 0.12);
+      --accent: #111113;
+      --accent-fg: #ffffff;
+      --ok: #15803d;
+      --bad: #b42318;
+      --ink: #18181b;
+      --shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    html[data-theme="dark"] { color-scheme: dark; }
+    html[data-theme="light"] { color-scheme: light; }
+    body {
+      padding: 20px 16px 100px;
+      max-width: 760px;
+      margin: 0 auto;
+      background:
+        radial-gradient(1000px 500px at 15% -10%, rgba(120, 119, 198, 0.15), transparent 60%),
+        radial-gradient(800px 400px at 85% 20%, rgba(52, 199, 89, 0.1), transparent 50%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+    h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.4px; white-space: nowrap; }
+    h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 2px; white-space: nowrap; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .brand > div { min-width: 0; }
+    .top .ops { flex-shrink: 0; margin-left: auto; }
+    .brand-logo {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #f7f5f0;
+      box-shadow: 0 0 0 1px var(--border);
+      flex-shrink: 0;
+    }
+    .card, .box {
+      background: var(--surface);
+      backdrop-filter: var(--glass);
+      -webkit-backdrop-filter: var(--glass);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+    }
+    .card {
+      padding: 18px;
+      margin-bottom: 14px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    button, input, select, textarea {
+      font: inherit;
+      color: var(--fg);
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    button, input, select, textarea, a, .donut-card, .place, .donut, svg, path {
+      -webkit-tap-highlight-color: transparent;
+    }
+    .donut-card, .place, .donut, .donut svg, .donut path {
+      outline: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .place:focus, .place:active, .donut-card:focus, .donut-card:active,
+    .donut path:focus, .donut path:active {
+      outline: none;
+      box-shadow: none;
+    }
+    button {
+      cursor: pointer;
+      min-height: 44px;
+      font-weight: 500;
+      -webkit-appearance: none;
+      appearance: none;
+      touch-action: manipulation;
+    }
+    button:focus { outline: none; }
+    button:focus-visible {
+      box-shadow: 0 0 0 3px rgba(203, 17, 171, 0.35);
+    }
+    button:active {
+      transform: scale(0.97);
+      box-shadow: 0 0 0 3px rgba(203, 17, 171, 0.28);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 16px;
+      min-height: 46px;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--fg);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
+      background: var(--surface-hover);
+    }
+    html[data-theme="light"] input:focus,
+    html[data-theme="light"] select:focus,
+    html[data-theme="light"] textarea:focus {
+      box-shadow: 0 0 0 3px rgba(17, 17, 19, 0.12);
+    }
+    html[data-theme="light"] body,
+    html[data-theme="light"] .card,
+    html[data-theme="light"] .box,
+    html[data-theme="light"] .val,
+    html[data-theme="light"] .row,
+    html[data-theme="light"] h1,
+    html[data-theme="light"] h2,
+    html[data-theme="light"] button,
+    html[data-theme="light"] input,
+    html[data-theme="light"] select,
+    html[data-theme="light"] textarea {
+      color: #111113;
+    }
+    html[data-theme="light"] .label,
+    html[data-theme="light"] .tiny,
+    html[data-theme="light"] .sub,
+    html[data-theme="light"] .pct,
+    html[data-theme="light"] .note,
+    html[data-theme="light"] .foot,
+    html[data-theme="light"] label {
+      color: #3f3f46;
+    }
+    html[data-theme="light"] .chip.on,
+    html[data-theme="light"] .op.on,
+    html[data-theme="light"] .tabs button.on,
+    html[data-theme="light"] .primary {
+      background: #111113;
+      color: #ffffff;
+    }
+    .chip, .op {
+      padding: 8px 16px;
+      font-size: 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+    html[data-theme="light"] .chip,
+    html[data-theme="light"] .op {
+      background: rgba(0, 0, 0, 0.03);
+    }
+    .chip.on, .op.on, .tabs button.on {
+      background: var(--fg);
+      color: var(--accent-fg);
+      border-color: var(--fg);
+      font-weight: 600;
+    }
+    .primary {
+      background: var(--fg);
+      color: var(--accent-fg);
+      font-weight: 600;
+      border: 0;
+      box-shadow: 0 4px 16px rgba(255, 255, 255, 0.1);
+      min-height: 48px;
+    }
+    input.need {
+      border-color: var(--bad) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 25%, transparent);
+    }
+    .label { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+    .val { font-size: 22px; font-weight: 700; letter-spacing: -0.6px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .pct { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--elevated); color: var(--muted); font-weight: 600; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 13px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .row span { min-width: 0; }
+    .row b {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+      text-align: right;
+      margin-left: auto;
+    }
+    .row:last-child { border-bottom: 0; }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+    .progress-bar {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 6px;
+    }
+    html[data-theme="light"] .progress-bar { background: rgba(0, 0, 0, 0.08); }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #30d158, #34c759);
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .grid4, .grid2, .grid3 { display: grid; gap: 12px; }
+    .grid4, .grid2 { grid-template-columns: 1fr 1fr; }
+    .grid3 { grid-template-columns: 1fr 1fr 1fr; }
+    .modal {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; z-index: 50;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    }
+    .box { border-radius: 28px; padding: 28px; width: min(400px, 100%); }
+    .tabs { display: flex; gap: 8px; margin: 12px 0 16px; }
+    .tabs button { padding: 10px 18px; border-radius: 999px; font-size: 14px; }
+    @media (min-width: 720px) { .grid4 { grid-template-columns: repeat(4, 1fr); } }
+    .who { display: flex; justify-content: space-between; gap: 8px; }
+    button.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--border)); background: transparent; }
+    #resetBtn { align-items: center; }
+    form { display: grid; gap: 12px; margin-top: 12px; }
+    label { font-size: 12px; color: var(--muted); font-weight: 600; display: block; margin-bottom: 6px; }
+    .ops { display: flex; flex-wrap: wrap; gap: 8px; }
+    .del { background: none; border: 0; color: var(--bad); min-height: auto; font-size: 13px; padding: 8px; }
+    ul { list-style: none; }
+    li { border-top: 1px solid var(--border); padding: 12px 0; display: flex; justify-content: space-between; gap: 12px; }
+    .warn { display: none; background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); padding: 10px 12px; border-radius: 14px; margin-bottom: 12px; font-size: 13px; }
+    .mini { background: var(--elevated); border-radius: 14px; padding: 12px; }
+    .logo { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; color: #fff; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+    .logo-img {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #111;
+    }
+    .block-logo, .ozon-full, .wb-full, .other-full {
+      height: 56px;
+      width: auto;
+      max-width: 200px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #111;
+    }
+    .wb-full {
+      object-fit: contain;
+      max-width: 240px;
+    }
+    .ym-full {
+      height: 40px;
+      width: auto;
+      max-width: 200px;
+      background: #000;
+      border-radius: 10px;
+      padding: 4px 8px;
+      box-sizing: content-box;
+    }
+    .place {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      background: var(--elevated);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: left;
+      min-height: 0;
+      cursor: pointer;
+    }
+    .place-logo {
+      width: 100%;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #111;
+    }
+    .place[data-place="ym"] .place-logo {
+      object-fit: contain;
+      background: #000;
+      padding: 8px 14px;
+      box-sizing: border-box;
+    }
+    .place[data-place="wb"] .place-logo {
+      object-fit: contain;
+      background: #111;
+      padding: 8px 14px;
+      box-sizing: border-box;
+    }
+    .place[data-place="fuel"] .place-logo {
+      object-fit: contain;
+      background: #fff;
+      padding: 8px 14px;
+      box-sizing: border-box;
+    }
+    .place-meta { flex: 1; min-width: 0; }
+    .place-bar { height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; width: 100%; }
+    html[data-theme="light"] .place-bar { background: rgba(0, 0, 0, 0.08); }
+    .place-bar > span { display: block; height: 100%; border-radius: 999px; transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+    .place.on, .place.hot { background: var(--surface-hover); box-shadow: 0 0 0 1px var(--fg); }
+    .donut-wrap { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+    .donut {
+      width: 112px;
+      height: 112px;
+      min-width: 112px;
+      min-height: 112px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .donut svg { display: block; width: 112px; height: 112px; }
+    .donut path { cursor: pointer; transition: opacity 0.2s ease, filter 0.2s ease; }
+    .donut path.hot { filter: brightness(1.15); }
+    .donut-track { stroke: #c4c4cc; }
+    html[data-theme="dark"] .donut-track { stroke: #3f3f46; }
+    .donut-card { opacity: 0.78; }
+    .donut-card.on { opacity: 1; }
+    .fuel-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .fuel-head h2 { margin: 0; }
+    .gpn-full {
+      height: 40px;
+      width: auto;
+      max-width: 200px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 6px 10px;
+      box-sizing: content-box;
+    }
+    .gpn-sm {
+      height: 22px;
+      width: 22px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 6px;
+      padding: 2px;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+    .ym-sm {
+      height: 22px;
+      width: 40px;
+      object-fit: contain;
+      background: #000;
+      border-radius: 6px;
+      padding: 3px 5px;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+    .label.with-logo { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    #headFuel, #headYm { cursor: pointer; }
+    .help-body { font-size: 14px; color: var(--fg); line-height: 1.55; padding: 4px 2px 12px; }
+    .help-body p { margin: 10px 0; }
+    .help-body b { font-weight: 600; }
+    .tiny { font-size: 12px; color: var(--muted); }
+    .hist { margin-top: 4px; }
+    .hist summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 2px;
+      min-height: 44px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      user-select: none;
+    }
+    .hist summary::-webkit-details-marker { display: none; }
+    .hist summary::after {
+      content: "";
+      width: 8px; height: 8px;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: rotate(45deg);
+      transition: transform 0.2s ease;
+      margin-right: 6px;
+    }
+    .hist[open] summary::after {
+      transform: rotate(-135deg);
+      margin-top: 6px;
+    }
+    .foot { color: var(--subtle); font-size: 12px; line-height: 1.5; margin-top: 24px; }
+    .note { background: var(--elevated); border-radius: 14px; padding: 12px 14px; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .donut-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .donut-card {
+      background: var(--elevated);
+      border-radius: 16px;
+      padding: 12px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+      cursor: pointer;
+      opacity: 0.78;
+      transition: opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+    .donut-card.on { opacity: 1; box-shadow: 0 0 0 1px var(--fg); }
+    .donut-card .val { font-size: 16px; margin-top: 2px; }
+    .donut svg { width: 112px; height: 112px; }
+    .sum {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      padding: 16px 18px;
+      min-height: 56px;
+      font-weight: 600;
+      font-size: 16px;
+      border-radius: 16px;
+    }
+    @media (max-width: 480px) {
+      body { padding: 16px 12px calc(140px + env(safe-area-inset-bottom, 0px)); }
+      .card { padding: 14px; }
+      h1 { font-size: 17px; }
+      .sub { font-size: 12px; }
+      .top .ops .chip { min-height: 36px; padding: 6px 12px; font-size: 12px; }
+      .val { font-size: 18px; }
+      .mini .val { font-size: 16px; }
+      .row { font-size: 12px; padding: 7px 0; }
+      .row b { font-size: 12px; }
+      .grid4, .grid2, .grid3 { gap: 8px; }
+      #marketForm, #wbForm, #fuelForm, #form { padding-bottom: 8px; }
+      #marketForm .primary, #wbForm .primary, #fuelForm .primary, #form .primary {
+        margin-bottom: 24px;
+        padding-right: 56px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+      button:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+<div id="gate" class="modal" style="display:none"><div class="box">
+  <img class="brand-logo" src="logo.png" width="48" height="48" alt="">
+  <p class="label" style="margin-top:10px">Наташа Тейковцева</p>
+  <h1 style="font-size:22px;margin:6px 0 14px">Пароль Наташи</h1>
+  <input id="pass" type="password" inputmode="numeric" autocomplete="off" placeholder="Пароль" />
+  <p id="passErr" class="tiny bad" style="display:none;margin-top:8px">Неверный пароль</p>
+  <div class="grid2" style="margin-top:12px">
+    <button class="chip" id="cancelGate" type="button">Отмена</button>
+    <button class="primary" id="enter" type="button">Войти</button>
+  </div>
+</div></div>
+
+<header class="top">
+  <div class="brand">
+    <img class="brand-logo" src="logo.png" width="48" height="48" alt="ООО «Нейт»">
+    <div>
+      <h1>ООО «Нейт»</h1>
+      <div class="sub">Настя 70% · Наташа 30%</div>
+    </div>
+  </div>
+  <div class="ops">
+    <button class="chip" id="themeBtn" type="button">Светлая</button>
+    <button class="chip" id="roleBtn" type="button">Войти</button>
+  </div>
+</header>
+<div id="fbWarn" class="warn">Нет связи с облаком. Пишу в память телефона.</div>
+<p id="guestNote" class="note">Покупки и заправки можно записать сразу. Приход и выдачу вносит Наташа — кнопка «Войти».</p>
+
+<div class="grid4">
+  <div class="card"><div class="label">Пришло</div><div class="val" id="sIncome">0 ₽</div></div>
+  <div class="card"><div class="label">Касса</div><div class="val" id="sCash">0 ₽</div><div class="tiny" id="sCashNote">на руках</div><div class="tiny" id="sCashRes" style="display:none;margin-top:4px"></div></div>
+  <div class="card" id="headFuel"><div class="label with-logo"><img class="gpn-sm" src="gazprom-neft-mark.png" alt="">Топливо</div><div class="val" id="sCard">0 ₽</div><div class="tiny">на карте</div></div>
+  <div class="card" id="headYm"><div class="label with-logo"><img class="ym-sm" src="ym-mark.png" alt="">Я.Маркет</div><div class="val" id="sYmHead">0 ₽</div><div class="tiny">на депозите</div></div>
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <div class="who"><div><b>Настя Волкова</b><div class="tiny">Партнёр</div></div><span class="pct">70%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="pBarNastya"></div></div>
+    <div class="row"><span>Доля</span><b id="shareNastya">0 ₽</b></div>
+    <div class="row"><span>Расходы</span><b id="persNastya">0 ₽</b></div>
+    <div class="row"><span>Выдано</span><b id="paidNastya">0 ₽</b></div>
+    <div class="row"><span>Остаток</span><b id="balNastya">0 ₽</b></div>
+  </section>
+  <section class="card">
+    <div class="who"><div><b>Наташа Тейковцева</b><div class="tiny">Директор</div></div><span class="pct">30%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="pBarNatalia"></div></div>
+    <div class="row"><span>Доля</span><b id="shareNatalia">0 ₽</b></div>
+    <div class="row"><span>Расходы</span><b id="persNatalia">0 ₽</b></div>
+    <div class="row"><span>Выдано</span><b id="paidNatalia">0 ₽</b></div>
+    <div class="row"><span>Остаток</span><b id="balNatalia">0 ₽</b></div>
+  </section>
+</div>
+
+<section class="card" id="secCharts">
+  <h2>Расходы</h2>
+  <p class="tiny" style="margin-top:4px;margin-bottom:12px">Ozon, Wildberries, Я.Маркет, топливо и прочее — кто сколько потратил</p>
+  <div class="donut-row">
+    <div class="donut-card on" data-who="nastya">
+      <div class="donut" id="donutNastya">
+        <svg viewBox="0 0 140 140" width="112" height="112" aria-hidden="true">
+          <circle class="donut-track" cx="70" cy="70" r="46" fill="none" stroke-width="16"/>
+          <g class="slices"></g>
+        </svg>
+      </div>
+      <div class="tiny">Настя</div>
+      <div class="val" id="totalNastyaM">0 ₽</div>
+    </div>
+    <div class="donut-card" data-who="natalia">
+      <div class="donut" id="donutNatalia">
+        <svg viewBox="0 0 140 140" width="112" height="112" aria-hidden="true">
+          <circle class="donut-track" cx="70" cy="70" r="46" fill="none" stroke-width="16"/>
+          <g class="slices"></g>
+        </svg>
+      </div>
+      <div class="tiny">Наташа</div>
+      <div class="val" id="totalNataliaM">0 ₽</div>
+    </div>
+  </div>
+  <div class="grid2" id="placeGrid"></div>
+  <p class="tiny filter-chip" id="platFilterHint" style="display:none"></p>
+</section>
+
+<section class="card" id="secFuel">
+  <div class="fuel-head">
+    <img class="gpn-full" src="gazprom-neft.png" alt="Газпромнефть">
+    <div>
+      <h2>Топливо</h2>
+      <div class="tiny" id="fuelMonthLabel">этот месяц</div>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="mini"><div class="label">Пополнено</div><div class="val" id="sFuelIn">0 ₽</div><div class="tiny">в этом месяце</div></div>
+    <div class="mini"><div class="label">Списано</div><div class="val" id="sFuelOut">0 ₽</div><div class="tiny">в этом месяце</div></div>
+    <div class="mini"><div class="label">Остаток</div><div class="val" id="sFuelCard">0 ₽</div><div class="tiny">на карте сейчас</div></div>
+  </div>
+  <form id="fuelForm">
+    <div class="ops" id="fuelOps">
+      <button type="button" class="op" data-fuel="fuel" id="fuelTopupBtn">Положить на карту</button>
+      <button type="button" class="op on" data-fuel="fuel_spend">Заправка</button>
+    </div>
+    <div id="fuelWhoWrap">
+      <div class="ops">
+        <button type="button" class="op on" data-fuelfor="nastya">Заправилась Настя</button>
+        <button type="button" class="op" data-fuelfor="natalia">Заправилась Наташа</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div><label>Сумма, ₽</label><input id="fuelAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
+      <div><label>Дата</label><input id="fuelDate" type="date" required /></div>
+    </div>
+    <div><label>Комментарий</label><input id="fuelComment" placeholder="Газпромнефть" /></div>
+    <button class="primary" type="submit" id="fuelSubmit">Записать заправку</button>
+    <p class="tiny">Пополнение только кладёт деньги на карту — с зарплаты ещё не снимает. Заправка списывает карту и долю той, кто заправилась.</p>
+  </form>
+  <details class="hist">
+    <summary>История</summary>
+    <ul id="fuelList"></ul>
+  </details>
+</section>
+
+<section class="card" id="secYm">
+  <div class="fuel-head">
+    <img class="ym-full" src="ym.png" alt="Яндекс Маркет">
+    <div>
+      <h2>Я.Маркет</h2>
+      <div class="tiny">депозит площадки · с доли после покупки</div>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="mini"><div class="label">Пополнено</div><div class="val" id="sYmIn">0 ₽</div></div>
+    <div class="mini"><div class="label">Списано</div><div class="val" id="sYmOut">0 ₽</div></div>
+    <div class="mini"><div class="label">Остаток</div><div class="val" id="sYmCard">0 ₽</div></div>
+  </div>
+  <form id="ymForm">
+    <div class="ops" id="ymOps">
+      <button type="button" class="op" data-ym="ym" id="ymTopupBtn">Пополнить депозит</button>
+      <button type="button" class="op on" data-ym="ym_spend">Покупка с депозита</button>
+    </div>
+    <div id="ymWhoWrap">
+      <div class="ops">
+        <button type="button" class="op on" data-ymfor="nastya">Купила Настя</button>
+        <button type="button" class="op" data-ymfor="natalia">Купила Наташа</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div><label>Сумма, ₽</label><input id="ymAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
+      <div><label>Дата</label><input id="ymDate" type="date" required /></div>
+    </div>
+    <div><label>Что купили</label><input id="ymComment" placeholder="Чайник, набор посуды" /></div>
+    <button class="primary" type="submit" id="ymSubmit">Записать покупку</button>
+    <p class="tiny">Пополнение только кладёт деньги на Я.Маркет — с зарплаты ещё не снимает. Покупка списывает депозит и долю той, кто купил.</p>
+  </form>
+  <details class="hist">
+    <summary>История</summary>
+    <ul id="ymList"></ul>
+  </details>
+</section>
+
+<section class="card" id="secOzon">
+  <div class="fuel-head">
+    <img class="ozon-full" src="ozon.jpg" alt="Ozon">
+    <div>
+      <h2>Ozon</h2>
+      <div class="tiny">с доли той, кто купил</div>
+    </div>
+  </div>
+  <form id="marketForm">
+    <div class="ops">
+      <button type="button" class="op on" data-who="nastya">Купила Настя</button>
+      <button type="button" class="op" data-who="natalia">Купила Наташа</button>
+    </div>
+    <div class="grid2">
+      <div><label>Сумма, ₽</label><input id="marketAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
+      <div><label>Дата</label><input id="marketDate" type="date" required /></div>
+    </div>
+    <div><label>Что купили</label><input id="marketComment" placeholder="Наушники, зарядка" /></div>
+    <button class="primary" type="submit">Записать покупку</button>
+  </form>
+  <details class="hist">
+    <summary>История</summary>
+    <ul id="marketList"></ul>
+  </details>
+</section>
+
+<section class="card" id="secWb">
+  <div class="fuel-head">
+    <img class="wb-full" src="wb.svg" alt="Wildberries">
+    <div>
+      <h2>Wildberries</h2>
+      <div class="tiny">с доли той, кто купил</div>
+    </div>
+  </div>
+  <form id="wbForm">
+    <div class="ops">
+      <button type="button" class="op on" data-who="nastya">Купила Настя</button>
+      <button type="button" class="op" data-who="natalia">Купила Наташа</button>
+    </div>
+    <div class="grid2">
+      <div><label>Сумма, ₽</label><input id="wbAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
+      <div><label>Дата</label><input id="wbDate" type="date" required /></div>
+    </div>
+    <div><label>Что купили</label><input id="wbComment" placeholder="Наушники, зарядка" /></div>
+    <button class="primary" type="submit">Записать покупку</button>
+  </form>
+  <details class="hist">
+    <summary>История</summary>
+    <ul id="wbList"></ul>
+  </details>
+</section>
+
+<section class="card" id="secOther">
+  <div class="fuel-head">
+    <img class="other-full" src="other.jpg" alt="Прочее">
+    <div>
+      <h2>Прочее</h2>
+      <div class="tiny">с доли той, кто потратил</div>
+    </div>
+  </div>
+  <form id="spendForm">
+    <div class="ops">
+      <button type="button" class="op on" data-spend="nastya">Потратила Настя</button>
+      <button type="button" class="op" data-spend="natalia">Потратила Наташа</button>
+    </div>
+    <div class="grid2">
+      <div><label>Сумма, ₽</label><input id="spendAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
+      <div><label>Дата</label><input id="spendDate" type="date" required /></div>
+    </div>
+    <div><label>Где и что купили</label><input id="spendComment" placeholder="Аптека, продукты, такси" /></div>
+    <button class="primary" type="submit">Записать трату</button>
+  </form>
+  <details class="hist">
+    <summary>История</summary>
+    <ul id="spendList"></ul>
+  </details>
+</section>
+
+<div class="tabs">
+  <button class="on" data-tab="work" type="button">Касса</button>
+  <button data-tab="log" type="button">История</button>
+</div>
+
+<section id="panelWork" class="card">
+  <form id="form">
+    <div class="ops">
+      <button type="button" class="op on" data-type="income">Деньги пришли</button>
+      <button type="button" class="op" data-type="salary">Выдали на руки</button>
+    </div>
+    <div class="grid2">
+      <div><label>Сумма, ₽</label><input id="amount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
+      <div><label>Дата</label><input id="date" type="date" required /></div>
+    </div>
+    <div id="partnerWrap" style="display:none">
+      <div class="ops">
+        <button type="button" class="op on" data-partner="nastya" id="pNastya">Насте</button>
+        <button type="button" class="op" data-partner="natalia" id="pNatalia">Наташе</button>
+      </div>
+    </div>
+    <div><label>Комментарий</label><input id="comment" placeholder="Откуда деньги" /></div>
+    <button class="primary" type="submit" id="cashSubmit">Записать приход</button>
+  </form>
+</section>
+<p id="workGuest" class="note" style="display:none">Сюда пишет только Наташа: приход и выдача на руки. Траты — в блоках выше.</p>
+
+<section id="panelLog" class="card" style="display:none">
+  <input id="searchInput" type="search" placeholder="Поиск по истории (комментарий, сумма, дата)..." style="margin-bottom:10px;" />
+  <div style="display:flex;gap:8px;margin-bottom:10px">
+    <select id="monthFilter"><option value="all">Все месяцы</option></select>
+    <button class="chip" id="exportBtn" type="button">CSV</button>
+    <button class="chip" id="restoreBtn" type="button" style="display:none">Вернуть</button>
+    <button class="chip bad" id="resetBtn" type="button" style="display:none">Сброс</button>
+  </div>
+  <input id="restoreFile" type="file" accept="application/json,.json" style="display:none" />
+  <ul id="list"></ul>
+  <p id="empty" class="tiny" style="padding:16px 0;display:none">Пока пусто</p>
+</section>
+
+<footer class="foot">
+  <details class="hist help">
+    <summary>Как пользоваться</summary>
+    <div class="help-body">
+      <p><b>Кто что пишет.</b> Покупки и заправки — обе. Приход денег, выдачу на руки, пополнение карты и депозита пишет только Наташа: кнопка «Войти».</p>
+      <p><b>Как делим.</b> С прихода Насте 70%, Наташе 30%. Потом с доли каждой снимаются её покупки и заправки.</p>
+      <p><b>Топливо и Я.Маркет.</b> Пополнение только кладёт деньги на карту или депозит — зарплату ещё не трогает. Списывается, когда заправились или купили, и только у той, кто потратила.</p>
+      <p><b>Ozon, Wildberries и Прочее.</b> Сразу с доли той, кто купила.</p>
+      <p><b>Цифры в шапке.</b> Пришло — все поступления. Касса = пришло минус выданные зарплаты, покупки, топливо и Я.Маркет. Если там минус — расходов и отложенного на карту и депозит больше, чем пришло, ждите следующий приход. Топливо и Я.Маркет — сколько лежит на карте и депозите.</p>
+      <p><b>История.</b> В каждом блоке открывается стрелкой. Полный список — вкладка «История». CSV — таблица в Excel. «Сброс» сначала скачивает архив, потом очищает. «Вернуть» загружает этот архив.</p>
+      <p><b>Дата</b> сама ставит сегодняшний день. Если запись за вчера — дату можно сменить.</p>
+    </div>
+  </details>
+  Деньги делим: Насте 70%, Наташе 30%.
+</footer>
+
+<script>
+(function () {
+  var PIN = "1234";
+  var KEY = "neit-kassa-v2";
+  var AUTH = "neit-kassa-auth";
+  var THEME = "neit-theme";
+  var SHARE = { nastya: 0.7, natalia: 0.3 };
+  var NAMES = { nastya: "Настя", natalia: "Наташа" };
+  var CATS = {
+    ozon: { name: "Ozon", short: "OZ", color: "#005BFF", img: "ozon.jpg", sec: "secOzon" },
+    wb: { name: "Wildberries", short: "WB", color: "#CB11AB", img: "wb.svg", sec: "secWb" },
+    ym: { name: "Яндекс Маркет", short: "YM", color: "#FFCC00", img: "ym.png", sec: "secYm" },
+    fuel: { name: "Топливо", short: "ГП", color: "#1177C1", img: "gazprom-neft.png", sec: "secFuel" },
+    other: { name: "Прочее", short: "Пр", color: "#9B1B4A", img: "other.jpg", sec: "secOther" }
+  };
+  var PLACES = { ozon: CATS.ozon, wb: CATS.wb, ym: CATS.ym, other: CATS.other };
+  var PURP = { ads: "Реклама", commission: "Комиссия", goods: "Закупка", delivery: "Доставка", pack: "Упаковка", other: "Прочее" };
+  var LABELS = { income: "пришло", fuel: "на карту", fuel_spend: "заправка", expense: "потратили", market: "покупка", salary: "на руки", personal: "изъятие", ym: "депозит Я.Маркет", ym_spend: "с Я.Маркета" };
+  firebase.initializeApp({ apiKey: "AIzaSyCSME5fUFOS6R80-2-wEgOyAUyJx1M0a1A", authDomain: "neit-41882.firebaseapp.com", projectId: "neit-41882", storageBucket: "neit-41882.firebasestorage.app", messagingSenderId: "478613249008", appId: "1:478613249008:web:42f214670ccc00a4935b35", databaseURL: "https://neit-41882-default-rtdb.europe-west1.firebasedatabase.app/" });
+  var ref = firebase.database().ref("transactions");
+  var tx = [];
+  var director = false;
+  var type = "income", fuelKind = "fuel_spend", ymKind = "ym_spend", who = "nastya", whoFuel = "nastya", whoYm = "nastya", whoSpend = "nastya", place = "ozon", partner = "nastya";
+  var platFilter = null;
+
+  function emptyPlace() { return { ozon: 0, wb: 0, ym: 0, fuel: 0, other: 0 }; }
+  function normPlace(id) {
+    if (id === "ozon" || id === "wb" || id === "ym" || id === "other") return id;
+    if (!id) return "";
+    return "other";
+  }
+  function polar(cx, cy, r, a) {
+    var rad = (a - 90) * Math.PI / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+  function donutPath(cx, cy, r0, r1, a0, a1) {
+    var sweep = a1 - a0;
+    if (sweep >= 359.9) {
+      return "M " + cx + " " + (cy - r1) + " A " + r1 + " " + r1 + " 0 1 1 " + cx + " " + (cy + r1) + " A " + r1 + " " + r1 + " 0 1 1 " + cx + " " + (cy - r1) + " M " + cx + " " + (cy - r0) + " A " + r0 + " " + r0 + " 0 1 0 " + cx + " " + (cy + r0) + " A " + r0 + " " + r0 + " 0 1 0 " + cx + " " + (cy - r0);
+    }
+    var large = sweep > 180 ? 1 : 0;
+    var p0 = polar(cx, cy, r1, a0), p1 = polar(cx, cy, r1, a1);
+    var q0 = polar(cx, cy, r0, a0), q1 = polar(cx, cy, r0, a1);
+    return "M " + p0.x.toFixed(2) + " " + p0.y.toFixed(2) + " A " + r1 + " " + r1 + " 0 " + large + " 1 " + p1.x.toFixed(2) + " " + p1.y.toFixed(2) + " L " + q1.x.toFixed(2) + " " + q1.y.toFixed(2) + " A " + r0 + " " + r0 + " 0 " + large + " 0 " + q0.x.toFixed(2) + " " + q0.y.toFixed(2) + " Z";
+  }
+  function drawDonut(el, byPlace, total) {
+    var g = el.querySelector(".slices");
+    if (!g) {
+      el.innerHTML = '<svg viewBox="0 0 140 140" width="112" height="112" aria-hidden="true"><circle class="donut-track" cx="70" cy="70" r="46" fill="none" stroke-width="16"/><g class="slices"></g></svg>';
+      g = el.querySelector(".slices");
+    }
+    var html = "";
+    if (total > 0) {
+      var angle = 0;
+      Object.keys(CATS).forEach(function (k) {
+        var v = byPlace[k] || 0;
+        if (v <= 0) return;
+        var sweep = (v / total) * 360;
+        var a0 = angle;
+        var a1 = angle + sweep;
+        angle = a1;
+        html += '<path data-place="' + k + '" d="' + donutPath(70, 70, 34, 58, a0, a1) + '" fill="' + CATS[k].color + '" fill-rule="evenodd" stroke="rgba(9,9,11,.35)" stroke-width="1.2"/>';
+      });
+    }
+    g.innerHTML = html;
+  }
+  function setPlatActive(id) {
+    var sel = id || platFilter;
+    document.querySelectorAll(".donut [data-place]").forEach(function (el) {
+      var on = !sel || el.getAttribute("data-place") === sel;
+      el.style.opacity = on ? "1" : "0.28";
+      el.classList.toggle("hot", !!sel && on);
+    });
+    placeGrid.querySelectorAll(".place").forEach(function (el) {
+      var k = el.getAttribute("data-place");
+      el.classList.toggle("on", k === platFilter);
+      el.classList.toggle("hot", !!sel && k === sel);
+    });
+    if (platFilter && CATS[platFilter]) {
+      var label = (who === "nastya" ? "Настя" : "Наташа") + " · " + CATS[platFilter].name;
+      if (director) {
+        platFilterHint.style.display = "block";
+        platFilterHint.innerHTML = esc(label) + ' · <button type="button" class="del" id="platFilterClear">сбросить</button>';
+        var clr = document.getElementById("platFilterClear");
+        if (clr) clr.onclick = function () { platFilter = null; render(); };
+      } else {
+        platFilterHint.style.display = "none";
+        platFilterHint.textContent = "";
+      }
+    } else {
+      platFilterHint.style.display = "none";
+      platFilterHint.textContent = "";
+    }
+  }
+  function bindPlat() {
+    function pick(id, scroll) {
+      platFilter = platFilter === id ? null : id;
+      if (scroll && platFilter && CATS[platFilter] && CATS[platFilter].sec) {
+        var box = document.getElementById(CATS[platFilter].sec);
+        if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      renderLists();
+      setPlatActive(platFilter);
+    }
+    document.querySelectorAll(".donut [data-place]").forEach(function (el) {
+      var id = el.getAttribute("data-place");
+      el.onmouseenter = function () { setPlatActive(id); };
+      el.onmouseleave = function () { setPlatActive(platFilter); };
+      el.onclick = function (e) { e.stopPropagation(); pick(id, true); };
+    });
+    placeGrid.querySelectorAll(".place").forEach(function (el) {
+      var id = el.getAttribute("data-place");
+      el.onmouseenter = function () { setPlatActive(id); };
+      el.onmouseleave = function () { setPlatActive(platFilter); };
+      el.onclick = function () { pick(id, false); };
+    });
+    setPlatActive(platFilter);
+    document.querySelectorAll(".donut-card").forEach(function (el) {
+      el.onclick = function () { setWho(el.getAttribute("data-who")); };
+    });
+  }
+
+  function setWho(id) {
+    if (id !== "nastya" && id !== "natalia") return;
+    who = id;
+    document.querySelectorAll("#marketForm [data-who], #wbForm [data-who]").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-who") === who);
+    });
+    applyWhoView();
+  }
+  function applyWhoView() {
+    var m = metrics();
+    document.querySelectorAll(".donut-card").forEach(function (el) {
+      el.classList.toggle("on", el.getAttribute("data-who") === who);
+    });
+    var mine = m.byPlaceWho[who] || emptyPlace();
+    var total = m.byWho[who] || 0;
+    placeGrid.innerHTML = Object.keys(CATS).map(function (k) {
+      var pct = total > 0 ? Math.round((mine[k] / total) * 100) : 0;
+      return '<button type="button" class="place" data-place="' + k + '"><img class="place-logo" src="' + CATS[k].img + '" alt=""><div class="place-meta"><div class="tiny">' + esc(CATS[k].name) + " · " + pct + '%</div><div class="val" style="font-size:14px">' + rub(mine[k]) + "</div></div><div class=\"place-bar\"><span style=\"width:" + pct + "%;background:" + CATS[k].color + '"></span></div></button>';
+    }).join("");
+    bindPlat();
+    renderLists();
+  }
+
+  function rub(n) { return new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", maximumFractionDigits: 0 }).format(Math.round(n || 0)); }
+  function money(n) {
+    var s = String(n == null ? "" : n).replace(/\s/g, "").replace(",", ".");
+    var v = parseFloat(s);
+    return Math.round(v > 0 ? v : 0);
+  }
+  function need(el) {
+    el.classList.add("need");
+    try { el.focus(); } catch (e) {}
+    setTimeout(function () { el.classList.remove("need"); }, 1400);
+  }
+  function ymOf(d) { return String(d || "").slice(0, 7); }
+  function thisYm() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  }
+  function monthName(ym) {
+    var names = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
+    var p = String(ym).split("-");
+    var i = Number(p[1]) - 1;
+    if (!p[0] || i < 0 || i > 11) return ym;
+    return names[i] + " " + p[0];
+  }
+  function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+  function ownerOf(t) {
+    if (t.partner === "nastya" || t.partner === "natalia") return t.partner;
+    var c = String(t.comment || "").toLowerCase();
+    if (/наст[яие]/.test(c)) return "nastya";
+    if (/наташ/.test(c)) return "natalia";
+    return null;
+  }
+  function title(t) {
+    var bits = [LABELS[t.type] || t.type];
+    var ow = ownerOf(t);
+    if (ow) bits.push(NAMES[ow]);
+    if (t.marketplace && PLACES[normPlace(t.marketplace)]) bits.push(PLACES[normPlace(t.marketplace)].name);
+    return bits.join(" · ");
+  }
+  function logo(id) {
+    var p = CATS[id] || PLACES[id];
+    if (!p) return "";
+    if (p.img) return '<img class="logo-img" src="' + p.img + '" alt="">';
+    return '<span class="logo" style="background:' + p.color + '">' + esc((p.short || "?").slice(0, 2)) + "</span>";
+  }
+  function metrics() {
+    var income = 0, fuel = 0, fuelSpend = 0, fuelMonth = 0, fuelSpendMonth = 0, commonExpense = 0, market = 0;
+    var ymIn = 0, ymOut = 0;
+    var paid = { nastya: 0, natalia: 0 };
+    var personal = { nastya: 0, natalia: 0 };
+    var byWho = { nastya: 0, natalia: 0 };
+    var byPlace = emptyPlace();
+    var byPlaceWho = { nastya: emptyPlace(), natalia: emptyPlace() };
+    var byFuelMo = {};
+    var nowYm = thisYm();
+    for (var i = 0; i < tx.length; i++) {
+      var t = tx[i], a = money(t.amount);
+      var mp = normPlace(t.marketplace);
+      if (t.type === "income") income += a;
+      else if (t.type === "fuel") {
+        fuel += a;
+        var fmo = ymOf(t.date);
+        if (!byFuelMo[fmo]) byFuelMo[fmo] = { inn: 0, out: 0 };
+        byFuelMo[fmo].inn += a;
+        if (fmo === nowYm) fuelMonth += a;
+      } else if (t.type === "fuel_spend") {
+        fuelSpend += a;
+        var smo = ymOf(t.date);
+        if (!byFuelMo[smo]) byFuelMo[smo] = { inn: 0, out: 0 };
+        byFuelMo[smo].out += a;
+        if (smo === nowYm) fuelSpendMonth += a;
+        var fw = ownerOf(t);
+        if (fw) {
+          personal[fw] += a;
+          byWho[fw] += a;
+          byPlaceWho[fw].fuel += a;
+        } else commonExpense += a;
+        byPlace.fuel += a;
+      } else if (t.type === "ym") {
+        ymIn += a;
+      } else if (t.type === "ym_spend" || (t.type === "market" && mp === "ym")) {
+        ymOut += a;
+        market += a;
+        var yw = ownerOf(t);
+        if (yw) {
+          personal[yw] += a;
+          byWho[yw] += a;
+          byPlaceWho[yw].ym += a;
+        }
+        byPlace.ym += a;
+      } else if (t.type === "expense") {
+        var ew = ownerOf(t);
+        if (ew) {
+          personal[ew] += a;
+          byWho[ew] += a;
+          byPlaceWho[ew].other += a;
+        } else commonExpense += a;
+        byPlace.other += a;
+      } else if (t.type === "market") {
+        market += a;
+        var mw = ownerOf(t);
+        if (mw) {
+          personal[mw] += a;
+          byWho[mw] += a;
+          if (byPlaceWho[mw][mp] != null) byPlaceWho[mw][mp] += a;
+        } else commonExpense += a;
+        if (byPlace[mp] != null) byPlace[mp] += a;
+      } else if ((t.type === "salary" || t.type === "personal") && paid[t.partner] != null) paid[t.partner] += a;
+    }
+    var net = income - commonExpense;
+    var shares = { nastya: net * SHARE.nastya, natalia: net * SHARE.natalia };
+    var keys = Object.keys(byFuelMo).sort();
+    var rest = 0;
+    var fuelMonths = [];
+    for (var k = 0; k < keys.length; k++) {
+      var key = keys[k];
+      rest += byFuelMo[key].inn - byFuelMo[key].out;
+      fuelMonths.push({ key: key, label: monthName(key), inn: byFuelMo[key].inn, out: byFuelMo[key].out, rest: rest });
+    }
+    fuelMonths.reverse();
+    var card = fuel - fuelSpend;
+    var ymCard = ymIn - ymOut;
+    return {
+      income: income, fuel: fuel, fuelSpend: fuelSpend, fuelMonth: fuelMonth, fuelSpendMonth: fuelSpendMonth,
+      card: card, ymIn: ymIn, ymOut: ymOut, ymCard: ymCard,
+      market: market, net: net, fuelMonths: fuelMonths, nowYm: nowYm,
+      personal: personal, paid: paid, shares: shares, byWho: byWho, byPlace: byPlace, byPlaceWho: byPlaceWho,
+      bal: { nastya: shares.nastya - paid.nastya - personal.nastya, natalia: shares.natalia - paid.natalia - personal.natalia },
+      cash: net - paid.nastya - paid.natalia - personal.nastya - personal.natalia - ymCard - card
+    };
+  }
+
+  function setRoleUI() {
+    guestNote.style.display = director ? "none" : "block";
+    roleBtn.textContent = director ? "Выйти" : "Войти";
+    roleBtn.className = "chip";
+    resetBtn.style.display = director ? "inline-flex" : "none";
+    restoreBtn.style.display = director ? "inline-flex" : "none";
+    fuelTopupBtn.style.display = director ? "" : "none";
+    ymTopupBtn.style.display = director ? "" : "none";
+    if (!director) {
+      fuelKind = "fuel_spend";
+      ymKind = "ym_spend";
+      document.querySelectorAll("#fuelOps [data-fuel]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-fuel") === "fuel_spend"); });
+      document.querySelectorAll("#ymOps [data-ym]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-ym") === "ym_spend"); });
+    }
+    fuelWhoWrap.style.display = fuelKind === "fuel_spend" ? "block" : "none";
+    fuelSubmit.textContent = fuelKind === "fuel" ? "Положить на карту" : "Записать заправку";
+    ymWhoWrap.style.display = ymKind === "ym_spend" ? "block" : "none";
+    ymSubmit.textContent = ymKind === "ym" ? "Пополнить депозит" : "Записать покупку";
+    form.style.display = director ? "grid" : "none";
+    workGuest.style.display = director ? "none" : "block";
+    panelWork.style.display = document.querySelector('.tabs button.on').getAttribute("data-tab") === "work" && director ? "block" : "none";
+    if (document.querySelector('.tabs button.on').getAttribute("data-tab") === "work" && !director) workGuest.style.display = "block";
+  }
+
+  function render() {
+    var m = metrics();
+    sIncome.textContent = rub(m.income);
+    sCash.textContent = rub(m.cash);
+    sCash.className = "val " + (m.cash < 0 ? "bad" : "");
+    sCashNote.textContent = m.cash < 0 ? "минус: расходов и резервов больше, чем пришло" : "на руках";
+    var reserve = m.card + m.ymCard;
+    sCashRes.style.display = reserve > 0 ? "block" : "none";
+    sCashRes.textContent = "На карте и депозите: " + rub(reserve) + " — уже вычтено из кассы, но ещё не потрачено";
+    sCard.textContent = rub(m.card);
+    sCard.className = "val " + (m.card < 0 ? "bad" : "ok");
+    sYmHead.textContent = rub(m.ymCard);
+    sYmHead.className = "val " + (m.ymCard < 0 ? "bad" : "ok");
+    sFuelIn.textContent = rub(m.fuelMonth);
+    sFuelOut.textContent = rub(m.fuelSpendMonth);
+    sFuelCard.textContent = rub(m.card);
+    sFuelCard.className = "val " + (m.card < 0 ? "bad" : "ok");
+    sYmIn.textContent = rub(m.ymIn);
+    sYmOut.textContent = rub(m.ymOut);
+    sYmCard.textContent = rub(m.ymCard);
+    sYmCard.className = "val " + (m.ymCard < 0 ? "bad" : "ok");
+    fuelMonthLabel.textContent = monthName(m.nowYm);
+    shareNastya.textContent = rub(m.shares.nastya);
+    shareNatalia.textContent = rub(m.shares.natalia);
+    persNastya.textContent = rub(m.personal.nastya);
+    persNatalia.textContent = rub(m.personal.natalia);
+    paidNastya.textContent = rub(m.paid.nastya);
+    paidNatalia.textContent = rub(m.paid.natalia);
+    balNastya.textContent = rub(m.bal.nastya);
+    balNatalia.textContent = rub(m.bal.natalia);
+    balNastya.className = m.bal.nastya >= 0 ? "ok" : "bad";
+    balNatalia.className = m.bal.natalia >= 0 ? "ok" : "bad";
+    pBarNastya.style.width = (m.shares.nastya > 0 ? Math.min(100, Math.max(0, ((m.paid.nastya + m.personal.nastya) / m.shares.nastya) * 100)) : 0) + "%";
+    pBarNatalia.style.width = (m.shares.natalia > 0 ? Math.min(100, Math.max(0, ((m.paid.natalia + m.personal.natalia) / m.shares.natalia) * 100)) : 0) + "%";
+    totalNastyaM.textContent = rub(m.byWho.nastya);
+    totalNataliaM.textContent = rub(m.byWho.natalia);
+    drawDonut(donutNastya, m.byPlaceWho.nastya, m.byWho.nastya);
+    drawDonut(donutNatalia, m.byPlaceWho.natalia, m.byWho.natalia);
+    applyWhoView();
+    setRoleUI();
+  }
+
+  function rowHtml(t) {
+    var sign = (t.type === "income" || t.type === "fuel" || t.type === "ym") ? "+" : "−";
+    var del = director ? '<button class="del" type="button" data-del="' + esc(t.id) + '">Удалить</button>' : "";
+    return '<li><div><div>' + sign + rub(t.amount) + '</div><div class="tiny">' + esc(t.date) + " · " + esc(title(t)) + "</div>" + (t.comment ? '<div class="tiny">' + esc(t.comment) + "</div>" : "") + "</div>" + del + "</li>";
+  }
+  function bindDel(root) {
+    var dels = root.querySelectorAll("[data-del]");
+    for (var j = 0; j < dels.length; j++) dels[j].onclick = function () {
+      if (!director) return;
+      var id = this.getAttribute("data-del");
+      var rec = null;
+      for (var i = 0; i < tx.length; i++) if (tx[i].id === id) { rec = tx[i]; break; }
+      if (!rec) return;
+      var msg = "Удалить " + rub(rec.amount);
+      if (rec.comment) msg += " — «" + rec.comment + "»";
+      else msg += " без комментария";
+      msg += "?";
+      if (!confirm(msg)) return;
+      tx = tx.filter(function (t) { return t.id !== id; });
+      persist();
+    };
+  }
+  function fill(list, rows) {
+    list.innerHTML = rows.map(rowHtml).join("");
+    bindDel(list);
+  }
+  function matchesSearch(t, q) {
+    if (!q) return true;
+    var pk = t.marketplace ? normPlace(t.marketplace) : "";
+    var placeName = (pk && PLACES[pk]) ? PLACES[pk].name : "";
+    var hay = [
+      String(t.comment || ""),
+      String(t.amount || ""),
+      rub(t.amount),
+      String(t.date || ""),
+      placeName,
+      LABELS[t.type] || t.type || "",
+      (t.partner && NAMES[t.partner]) ? NAMES[t.partner] : "",
+      title(t)
+    ].join(" ").toLowerCase();
+    return hay.indexOf(q) !== -1;
+  }
+  function renderLists() {
+    var month = monthFilter.value;
+    var q = String(searchInput.value || "").trim().toLowerCase();
+    var all = tx.filter(function (t) {
+      return (month === "all" || (t.date || "").indexOf(month) === 0) && matchesSearch(t, q);
+    });
+    all.sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+    var months = [];
+    for (var i = 0; i < tx.length; i++) {
+      var mo = (tx[i].date || "").slice(0, 7);
+      if (mo && months.indexOf(mo) === -1) months.push(mo);
+    }
+    months.sort().reverse();
+    monthFilter.innerHTML = '<option value="all">Все месяцы</option>' + months.map(function (mo) {
+      return '<option value="' + esc(mo) + '"' + (mo === month ? " selected" : "") + ">" + esc(mo) + "</option>";
+    }).join("");
+    fill(list, all);
+    if (all.length) {
+      empty.style.display = "none";
+    } else {
+      empty.style.display = "block";
+      empty.textContent = q ? "Ничего не найдено по вашему запросу" : "Пока пусто";
+    }
+    fill(marketList, tx.filter(function (t) {
+      return t.type === "market" && normPlace(t.marketplace) === "ozon" && ownerOf(t) === who && (!platFilter || normPlace(t.marketplace) === platFilter);
+    }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); }));
+    fill(wbList, tx.filter(function (t) {
+      return t.type === "market" && normPlace(t.marketplace) === "wb" && ownerOf(t) === who && (!platFilter || normPlace(t.marketplace) === platFilter);
+    }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); }));
+    fill(spendList, tx.filter(function (t) { return t.type === "expense"; }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); }).slice(0, 8));
+    fill(ymList, tx.filter(function (t) { return t.type === "ym" || t.type === "ym_spend" || (t.type === "market" && normPlace(t.marketplace) === "ym"); }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); }).slice(0, 8));
+    var now = thisYm();
+    var fuelNow = tx.filter(function (t) {
+      return (t.type === "fuel" || t.type === "fuel_spend") && ymOf(t.date) === now;
+    }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+    fill(fuelList, fuelNow);
+    var past = metrics().fuelMonths.filter(function (x) { return x.key !== now; });
+    if (past.length) {
+      fuelList.insertAdjacentHTML("beforeend", '<li><div class="tiny">Прошлые месяцы — лежат в истории</div></li>' + past.map(function (x) {
+        return '<li><div><div>' + esc(x.label) + '</div><div class="tiny">положили ' + rub(x.inn) + ' · заправки ' + rub(x.out) + ' · остаток ' + rub(x.rest) + '</div></div></li>';
+      }).join(""));
+    }
+  }
+
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(tx)); } catch (e) {}
+    try { ref.set(Array.from(tx)); } catch (e) { fbWarn.style.display = "block"; }
+    render();
+    stampToday(true);
+  }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    themeBtn.textContent = t === "dark" ? "Светлая" : "Тёмная";
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", t === "dark" ? "#09090b" : "#f4f4f6");
+  }
+
+  function group(sel, attr, setter) {
+    var btns = document.querySelectorAll(sel);
+    for (var i = 0; i < btns.length; i++) btns[i].onclick = function () {
+      setter(this.getAttribute(attr));
+      for (var x = 0; x < btns.length; x++) btns[x].classList.toggle("on", btns[x] === this);
+    };
+  }
+
+  themeBtn.onclick = function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    try { localStorage.setItem(THEME, next); } catch (e) {}
+    applyTheme(next);
+  };
+  roleBtn.onclick = function () {
+    if (director) {
+      director = false;
+      try { sessionStorage.removeItem(AUTH); } catch (e) {}
+      render();
+    } else gate.style.display = "flex";
+  };
+  cancelGate.onclick = function () { gate.style.display = "none"; pass.value = ""; };
+  enter.onclick = function () {
+    if (String(pass.value).trim() === PIN) {
+      director = true;
+      try { sessionStorage.setItem(AUTH, "1"); } catch (e) {}
+      passErr.style.display = "none";
+      gate.style.display = "none";
+      pass.value = "";
+      render();
+    } else passErr.style.display = "block";
+  };
+  pass.onkeydown = function (e) { if (e.key === "Enter") enter.click(); };
+
+  group("#panelWork [data-type]", "data-type", function (v) {
+    type = v;
+    partnerWrap.style.display = v === "salary" ? "block" : "none";
+    cashSubmit.textContent = v === "income" ? "Записать приход" : "Выдать";
+    comment.placeholder = v === "income" ? "Откуда деньги" : "Комментарий";
+    pNastya.textContent = "Насте";
+    pNatalia.textContent = "Наташе";
+  });
+  group("#fuelForm [data-fuel]", "data-fuel", function (v) {
+    fuelKind = v;
+    fuelWhoWrap.style.display = v === "fuel_spend" ? "block" : "none";
+    fuelSubmit.textContent = v === "fuel" ? "Положить на карту" : "Записать заправку";
+  });
+  group("#ymForm [data-ym]", "data-ym", function (v) {
+    ymKind = v;
+    ymWhoWrap.style.display = v === "ym_spend" ? "block" : "none";
+    ymSubmit.textContent = v === "ym" ? "Пополнить депозит" : "Записать покупку";
+  });
+  group("#fuelWhoWrap [data-fuelfor]", "data-fuelfor", function (v) { whoFuel = v; });
+  group("#ymWhoWrap [data-ymfor]", "data-ymfor", function (v) { whoYm = v; });
+  group("#spendForm [data-spend]", "data-spend", function (v) { whoSpend = v; });
+  group("#marketForm [data-who]", "data-who", function (v) { setWho(v); });
+  group("#wbForm [data-who]", "data-who", function (v) { setWho(v); });
+  group("#partnerWrap [data-partner]", "data-partner", function (v) { partner = v; });
+  headFuel.onclick = function () { secFuel.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  headYm.onclick = function () { secYm.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  document.querySelectorAll(".tabs button").forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      var tab = b.getAttribute("data-tab");
+      panelLog.style.display = tab === "log" ? "block" : "none";
+      panelWork.style.display = tab === "work" && director ? "block" : "none";
+      workGuest.style.display = tab === "work" && !director ? "block" : "none";
+    };
+  });
+
+  form.onsubmit = function (e) {
+    e.preventDefault();
+    if (!director) return;
+    var amount = money(document.getElementById("amount").value);
+    if (amount <= 0) { need(document.getElementById("amount")); return; }
+    tx.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: date.value, amount: amount, type: type, comment: comment.value.trim(), partner: type === "salary" ? partner : null, marketplace: null, purpose: null });
+    document.getElementById("amount").value = ""; comment.value = ""; persist();
+  };
+  fuelForm.onsubmit = function (e) {
+    e.preventDefault();
+    if (fuelKind === "fuel" && !director) return;
+    var amount = money(fuelAmount.value);
+    if (amount <= 0) { need(fuelAmount); return; }
+    tx.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: fuelDate.value, amount: amount, type: fuelKind, comment: fuelComment.value.trim(), partner: fuelKind === "fuel" ? "natalia" : whoFuel, marketplace: null, purpose: null });
+    fuelAmount.value = ""; fuelComment.value = ""; persist();
+  };
+  ymForm.onsubmit = function (e) {
+    e.preventDefault();
+    if (ymKind === "ym" && !director) return;
+    var amount = money(ymAmount.value);
+    if (amount <= 0) { need(ymAmount); return; }
+    tx.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: ymDate.value, amount: amount, type: ymKind, comment: ymComment.value.trim(), partner: ymKind === "ym" ? "natalia" : whoYm, marketplace: "ym", purpose: null });
+    ymAmount.value = ""; ymComment.value = ""; persist();
+  };
+  spendForm.onsubmit = function (e) {
+    e.preventDefault();
+    var amount = money(spendAmount.value);
+    if (amount <= 0) { need(spendAmount); return; }
+    tx.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: spendDate.value, amount: amount, type: "expense", comment: spendComment.value.trim(), partner: whoSpend, marketplace: "other", purpose: null });
+    spendAmount.value = ""; spendComment.value = ""; persist();
+  };
+  function saveMarket() {
+    var amount = money(marketAmount.value);
+    if (amount <= 0) { need(marketAmount); return false; }
+    var whoBtn = document.querySelector("#marketForm [data-who].on");
+    var whoNow = (whoBtn && whoBtn.getAttribute("data-who")) || who || "nastya";
+    var placeNow = "ozon";
+    who = whoNow;
+    place = placeNow;
+    tx.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: marketDate.value, amount: amount, type: "market", partner: whoNow, marketplace: "ozon", purpose: null, comment: marketComment.value.trim() });
+    marketAmount.value = ""; marketComment.value = ""; persist();
+    return true;
+  }
+  marketForm.onsubmit = function (e) {
+    e.preventDefault();
+    saveMarket();
+  };
+  document.querySelector("#marketForm .primary").onclick = function (e) {
+    e.preventDefault();
+    saveMarket();
+  };
+  function saveWb() {
+    var amount = money(wbAmount.value);
+    if (amount <= 0) { need(wbAmount); return false; }
+    var whoBtn = document.querySelector("#wbForm [data-who].on");
+    var whoNow = (whoBtn && whoBtn.getAttribute("data-who")) || who || "nastya";
+    var placeNow = "wb";
+    who = whoNow;
+    place = placeNow;
+    tx.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: wbDate.value, amount: amount, type: "market", partner: whoNow, marketplace: "wb", purpose: null, comment: wbComment.value.trim() });
+    wbAmount.value = ""; wbComment.value = ""; persist();
+    return true;
+  }
+  wbForm.onsubmit = function (e) {
+    e.preventDefault();
+    saveWb();
+  };
+  document.querySelector("#wbForm .primary").onclick = function (e) {
+    e.preventDefault();
+    saveWb();
+  };
+  exportBtn.onclick = function () {
+    var head = "Дата;Сумма;Тип;Кто;Площадка;На что;Комментарий";
+    var rows = tx.map(function (t) { return [t.date, t.amount, LABELS[t.type] || t.type, NAMES[t.partner] || "", (PLACES[normPlace(t.marketplace)] || {}).name || "", PURP[t.purpose] || "", '"' + String(t.comment || "").replace(/"/g, '""') + '"'].join(";"); });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + [head].concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" }));
+    a.download = "neit-kassa.csv";
+    a.click();
+  };
+  function backupFileName() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return "neit-kassa-backup-" + d.getFullYear() + "-" + m + "-" + day + ".json";
+  }
+  resetBtn.onclick = function () {
+    if (!director) return;
+    if (!confirm("Сбросить кассу? Сначала скачается архив, потом история очистится.")) return;
+    var blob = new Blob([JSON.stringify(tx, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = backupFileName();
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+    tx = [];
+    try { localStorage.setItem(KEY, "[]"); } catch (e) {}
+    try { ref.remove(); } catch (e) { fbWarn.style.display = "block"; }
+    render();
+  };
+  restoreBtn.onclick = function () {
+    if (!director) return;
+    restoreFile.click();
+  };
+  restoreFile.onchange = function () {
+    if (!director) return;
+    var f = restoreFile.files && restoreFile.files[0];
+    restoreFile.value = "";
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(String(reader.result || "[]"));
+        var list = Array.isArray(data) ? data : null;
+        if (!list) { alert("Это не архив кассы. Нужен файл, который скачался при сбросе."); return; }
+        list = list.filter(function (t) { return t && t.type && t.amount != null; });
+        if (!list.length) { alert("В файле нет записей."); return; }
+        if (!confirm("Вернуть " + list.length + " записей? То, что сейчас в кассе, заменится архивом.")) return;
+        tx = list;
+        persist();
+      } catch (err) {
+        alert("Файл не открылся. Возьмите JSON, который касса скачала сама.");
+      }
+    };
+    reader.readAsText(f);
+  };
+  monthFilter.onchange = renderLists;
+  searchInput.oninput = renderLists;
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  var dateIds = ["date", "fuelDate", "marketDate", "ymDate", "spendDate", "wbDate"];
+  var lastAutoDate = "";
+  function stampToday(force) {
+    var t = todayISO();
+    for (var i = 0; i < dateIds.length; i++) {
+      var el = document.getElementById(dateIds[i]);
+      if (!el) continue;
+      if (force || !el.value || el.value === lastAutoDate) el.value = t;
+    }
+    lastAutoDate = t;
+  }
+  stampToday(true);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") stampToday(false);
+  });
+  window.addEventListener("focus", function () { stampToday(false); });
+
+  try {
+    var th = localStorage.getItem(THEME);
+    applyTheme(th === "light" ? "light" : "dark");
+  } catch (e) { applyTheme("dark"); }
+  try { if (sessionStorage.getItem(AUTH) === "1") director = true; } catch (e) {}
+  try {
+    var local = JSON.parse(localStorage.getItem(KEY) || "[]");
+    if (Array.isArray(local) && local.length) tx = local;
+  } catch (e) {}
+  firebase.database().ref(".info/connected").on("value", function (s) { fbWarn.style.display = s.val() === true ? "none" : "block"; });
+  ref.on("value", function (snap) {
+    var val = snap.val();
+    if (Array.isArray(val)) tx = val;
+    else if (val && typeof val === "object") tx = Object.values(val);
+    else tx = [];
+    render();
+  }, function () { fbWarn.style.display = "block"; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
