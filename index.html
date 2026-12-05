@@ -300,7 +300,10 @@
     }
     .wb-full {
       object-fit: contain;
-      max-width: 240px;
+      height: 44px;
+      max-width: 260px;
+      background: transparent;
+      border-radius: 8px;
     }
     .ym-full {
       height: 40px;
@@ -338,8 +341,8 @@
     }
     .place[data-place="wb"] .place-logo {
       object-fit: contain;
-      background: #111;
-      padding: 8px 14px;
+      background: #1b4332;
+      padding: 6px 8px;
       box-sizing: border-box;
     }
     .place[data-place="fuel"] .place-logo {
@@ -678,7 +681,7 @@
 
 <section class="card" id="secWb">
   <div class="fuel-head">
-    <img class="wb-full" src="wb.svg" alt="Wildberries">
+    <img class="wb-full" src="wb.png" alt="Wildberries">
     <div>
       <h2>Wildberries</h2>
       <div class="tiny">с доли той, кто купил</div>
@@ -794,7 +797,7 @@
   var NAMES = { nastya: "Настя", natalia: "Наташа" };
   var CATS = {
     ozon: { name: "Ozon", short: "OZ", color: "#005BFF", img: "ozon.jpg", sec: "secOzon" },
-    wb: { name: "Wildberries", short: "WB", color: "#CB11AB", img: "wb.svg", sec: "secWb" },
+    wb: { name: "Wildberries", short: "WB", color: "#CB11AB", img: "wb.png", sec: "secWb" },
     ym: { name: "Яндекс Маркет", short: "YM", color: "#FFCC00", img: "ym.png", sec: "secYm" },
     fuel: { name: "Топливо", short: "ГП", color: "#1177C1", img: "gazprom-neft.png", sec: "secFuel" },
     other: { name: "Прочее", short: "Пр", color: "#9B1B4A", img: "other.jpg", sec: "secOther" }
